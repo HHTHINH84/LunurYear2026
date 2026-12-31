@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#F6F4EE" id="meta-theme" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Lịch Âm Cát Tường</title>
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --surface: #ECE8DD;
+    --card: #FFFFFF;
+    --olive: #4F5E46;
+    --olive-soft: #E3E8DE;
+    --seal: #8E2E26;
+    --seal-soft: #F5E5E3;
+    --gold: #A98038;
+    --gold-soft: #F5EEDB;
+    --text: #22201C;
+    --muted: #6E695F;
+    --border: #DCD6C8;
+    --good: #3F6A45;
+    --bad: #9E342B;
+    --shadow: 0 2px 12px rgba(34, 32, 28, 0.06);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --ime-bottom: 0px;
+    --nav-h: 64px;
+    --serif: "Noto Serif", "Times New Roman", Georgia, serif;
+    --sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #141512;
+    --surface: #1D1F1A;
+    --card: #242721;
+    --olive: #9AB28B;
+    --olive-soft: #2A3225;
+    --seal: #DF7B6F;
+    --seal-soft: #3A2523;
+    --gold: #DFBC76;
+    --gold-soft: #352F21;
+    --text: #EEECE4;
+    --muted: #9E998E;
+    --border: #363A31;
+    --good: #7DBB85;
+    --bad: #E07E75;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans);
+    overflow: hidden; overscroll-behavior: none;
+  }
+
+  .app-shell {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+    background: var(--bg);
+  }
+
+  .topbar {
+    flex-shrink: 0;
+    padding: calc(max(var(--safe-top), 10px) + 4px) 16px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .seal-badge {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--seal); color: #FDFBF7;
+    font-family: var(--serif); font-weight: 700; font-size: 13px;
+    display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.28);
+  }
+  .brand-title { font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1.15; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    height: 34px; min-width: 34px; padding: 0 10px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; user-select: none;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+
+  .views { flex: 1; position: relative; overflow: hidden; }
+  .tab-view {
+    position: absolute; inset: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 12px 14px calc(22px + var(--ime-bottom));
+    display: none;
+  }
+  .tab-view.active { display: block; }
+  .tab-view.no-scroll {
+    overflow: hidden; display: none; flex-direction: column;
+    padding: 8px 10px 8px;
+  }
+  .tab-view.no-scroll.active { display: flex; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 15px; margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: var(--serif); font-size: 15px; font-weight: 700;
+    color: var(--olive); margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 16px; margin-bottom: 12px;
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--olive), var(--gold), var(--seal));
+  }
+  .date-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .weekday-pill {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--olive); background: var(--olive-soft); padding: 4px 10px; border-radius: 99px;
+  }
+  .hero-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 10px; }
+  .solar-day { font-family: var(--serif); font-size: 64px; font-weight: 700; line-height: 0.92; letter-spacing: -2px; }
+  .solar-my { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+  .lunar-seal-box {
+    text-align: right; border: 2px solid var(--seal); background: var(--seal-soft);
+    border-radius: 14px; padding: 10px 14px; min-width: 132px;
+  }
+  .lunar-label { font-size: 10px; font-weight: 700; color: var(--seal); text-transform: uppercase; letter-spacing: 0.8px; }
+  .lunar-big { font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--seal); line-height: 1.15; }
+  .lunar-sub { font-size: 12px; font-weight: 600; }
+
+  .status-strip { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .chip {
+    font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 8px;
+    background: var(--surface); color: var(--text); display: inline-flex; align-items: center; gap: 4px;
+  }
+  .chip.good { background: rgba(63,106,69,0.14); color: var(--good); }
+  .chip.bad { background: rgba(158,52,43,0.14); color: var(--bad); }
+  .chip.gold { background: var(--gold-soft); color: var(--gold); }
+  .chip.olive { background: var(--olive-soft); color: var(--olive); }
+
+  .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kv-item { background: var(--surface); border-radius: 12px; padding: 9px 11px; }
+  .kv-label { font-size: 10.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .kv-val { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+
+  .hours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .hour-pill {
+    border: 1px solid var(--border); border-radius: 11px; padding: 7px 6px;
+    text-align: center; background: var(--surface); font-size: 11px;
+  }
+  .hour-pill.hoang { border-color: rgba(63,106,69,0.45); background: rgba(63,106,69,0.09); }
+  .hour-pill.now { box-shadow: 0 0 0 2px var(--seal); }
+  .hour-chi { font-weight: 700; font-size: 12.5px; }
+  .hour-pill.hoang .hour-chi { color: var(--good); }
+  .hour-time { color: var(--muted); font-size: 10.5px; }
+  .hour-tag { font-size: 9.5px; font-weight: 700; margin-top: 2px; }
+
+  .adv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .adv-box { border-radius: 12px; padding: 10px; font-size: 12.5px; line-height: 1.45; }
+  .adv-box.do { background: rgba(63,106,69,0.10); border: 1px solid rgba(63,106,69,0.28); }
+  .adv-box.dont { background: rgba(158,52,43,0.09); border: 1px solid rgba(158,52,43,0.25); }
+  .adv-h { font-weight: 700; font-size: 12px; margin-bottom: 5px; }
+  .adv-box.do .adv-h { color: var(--good); }
+  .adv-box.dont .adv-h { color: var(--bad); }
+
+  .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .qa-btn {
+    background: var(--olive); color: #FDFBF7; border: none; border-radius: 12px;
+    padding: 10px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .qa-btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-title { font-family: var(--serif); font-size: 18px; font-weight: 700; }
+  .cal-dow {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+  }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-cell {
+    aspect-ratio: 0.88; border-radius: 11px; border: 1px solid transparent;
+    background: var(--card); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; position: relative;
+    cursor: pointer; user-select: none; padding: 2px;
+  }
+  .cal-cell.out { opacity: 0.35; }
+  .cal-cell.selected { background: var(--olive); color: #FDFBF7; border-color: var(--olive); }
+  .cal-cell.today:not(.selected) { border-color: var(--seal); box-shadow: inset 0 0 0 1px var(--seal); }
+  .cal-sol { font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .cal-lun { font-size: 9.5px; opacity: 0.78; margin-top: 1px; }
+  .cal-cell.lunar-special .cal-lun { color: var(--seal); font-weight: 700; opacity: 1; }
+  .cal-cell.selected .cal-lun { color: #F5EEDB; opacity: 1; }
+  .cal-dots { position: absolute; bottom: 3px; display: flex; gap: 3px; }
+  .dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+  .dot.note { background: var(--seal); }
+  .dot.good { background: var(--gold); }
+  .cal-cell.selected .dot.note { background: #FFD0C9; }
+
+  .spen-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 7px 8px; margin-bottom: 6px; flex-shrink: 0;
+  }
+  .tool-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 9px; padding: 5px 8px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; user-select: none;
+  }
+  .tool-btn.active { background: var(--olive); color: #FDFBF7; border-color: var(--olive); }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
+  .swatch.active { border-color: var(--seal); transform: scale(1.12); }
+
+  .spen-canvas-wrap {
+    flex: 1; position: relative; border: 1.5px solid var(--border); border-radius: 14px;
+    overflow: hidden; background: #FBF9F3; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    min-height: 240px;
+  }
+  [data-theme="dark"] .spen-canvas-wrap { background: #1E201B; }
+  canvas#spenCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .spen-status-pill {
+    position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 99px; background: rgba(79,94,70,0.86);
+    color: #FDFBF7; pointer-events: none;
+  }
+  .spen-text-bar { flex-shrink: 0; margin-top: 6px; display: flex; gap: 6px; }
+  .spen-text-bar input {
+    flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 10px; padding: 8px 10px; font-size: 13px;
+  }
+
+  .seg-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface);
+    border-radius: 12px; padding: 3px; margin-bottom: 12px; border: 1px solid var(--border);
+  }
+  .seg-tab {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 12.5px; font-weight: 700; padding: 8px 4px; border-radius: 9px; cursor: pointer;
+  }
+  .seg-tab.active { background: var(--card); color: var(--olive); box-shadow: var(--shadow); }
+
+  select, input[type="text"], input[type="password"], input[type="number"], textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 11px; padding: 10px 12px; font-size: 14px; font-family: var(--sans);
+  }
+  label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+  .btn-primary {
+    width: 100%; background: var(--olive); color: #FDFBF7; border: none;
+    border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px;
+  }
+  .btn-seal {
+    width: 100%; background: var(--seal); color: #FDFBF7; border: none;
+    border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px;
+  }
+  .btn-outline {
+    width: 100%; background: transparent; color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
+  }
+
+  .good-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .good-row:last-child { border-bottom: none; }
+  .score-badge {
+    min-width: 44px; height: 44px; border-radius: 12px; background: var(--olive-soft);
+    color: var(--olive); font-weight: 800; font-size: 14px; display: grid; place-items: center;
+  }
+
+  .hex-lines { display: flex; flex-direction: column-reverse; gap: 7px; width: 150px; margin: 12px auto; }
+  .hex-line { height: 11px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+  .bar-solid { width: 100%; height: 100%; background: var(--text); border-radius: 3px; }
+  .bar-broken { width: 42%; height: 100%; background: var(--text); border-radius: 3px; }
+  .hex-line.moving .bar-solid, .hex-line.moving .bar-broken { background: var(--seal); }
+  .hex-move-dot { position: absolute; right: -18px; font-size: 12px; color: var(--seal); font-weight: 800; }
+
+  .chat-wrap { display: flex; flex-direction: column; height: 100%; padding-bottom: var(--ime-bottom); }
+  .chat-quick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 7px; flex-shrink: 0; scrollbar-width: none; }
+  .chat-quick::-webkit-scrollbar { display: none; }
+  .quick-chip {
+    white-space: nowrap; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 99px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 4px 2px 10px; display: flex; flex-direction: column; gap: 9px; }
+  .bubble { max-width: 88%; padding: 10px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  .bubble.user { align-self: flex-end; background: var(--olive); color: #FDFBF7; border-bottom-right-radius: 4px; }
+  .bubble.ai { align-self: flex-start; background: var(--card); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .bubble-meta { font-size: 10px; opacity: 0.7; margin-bottom: 3px; font-weight: 700; }
+  .chat-input-bar { flex-shrink: 0; display: flex; gap: 7px; padding-top: 7px; border-top: 1px solid var(--border); background: var(--bg); }
+  .chat-input-bar input { flex: 1; background: var(--card); border-radius: 99px; padding: 10px 14px; }
+  .send-btn { border: none; background: var(--seal); color: #FDFBF7; border-radius: 99px; padding: 0 16px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+
+  .bottom-nav {
+    flex-shrink: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    background: var(--card); border-top: 1px solid var(--border);
+    padding: 6px 4px calc(max(var(--safe-bottom), 8px));
+    user-select: none;
+  }
+  .nav-item {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10.5px; font-weight: 600; padding: 4px 2px; cursor: pointer;
+  }
+  .nav-item .ico { font-size: 19px; line-height: 1.1; }
+  .nav-item.active { color: var(--seal); font-weight: 700; }
+
+  #toast {
+    position: fixed; left: 50%;
+    bottom: calc(var(--nav-h) + max(var(--safe-bottom), 10px) + 12px);
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(34,32,28,0.92); color: #FDFBF7; padding: 9px 15px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all 0.22s ease; z-index: 99; max-width: 90%; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal-badge">Âm</div>
+      <div>
+        <div class="brand-title">Lịch Âm Cát Tường</div>
+        <div class="brand-sub" id="topSub">Chuẩn UTC+7 · S Pen Ready</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="icon-btn" id="btnToday">Hôm nay</button>
+      <button class="icon-btn" id="btnTheme">◐</button>
+    </div>
+  </header>
+
+  <main class="views">
+    <section class="tab-view active" id="view-today"></section>
+    <section class="tab-view" id="view-month"></section>
+
+    <section class="tab-view no-scroll" id="view-spen">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; flex-shrink:0;">
+        <div style="font-family:var(--serif); font-weight:700; font-size:14.5px;" id="spenDateHeader">Ghi chú S Pen</div>
+        <div style="display:flex; gap:5px;">
+          <button class="tool-btn" id="spenBtnUndo">↶</button>
+          <button class="tool-btn" id="spenBtnRedo">↷</button>
+          <button class="tool-btn" id="spenBtnClear">Xóa</button>
+        </div>
+      </div>
+      <div class="spen-toolbar" id="spenToolbar">
+        <button class="tool-btn active" data-tool="pen">Bút máy</button>
+        <button class="tool-btn" data-tool="ball">Bút bi</button>
+        <button class="tool-btn" data-tool="hl">Highlight</button>
+        <button class="tool-btn" data-tool="eraser">Tẩy</button>
+        <button class="tool-btn active" id="btnPalmReject">✋ Chỉ S Pen</button>
+        <select id="selPaper" style="width:auto; padding:4px 7px; font-size:11.5px; border-radius:8px;">
+          <option value="dot">Chấm bi</option>
+          <option value="line">Dòng kẻ</option>
+          <option value="grid">Ô vuông</option>
+          <option value="blank">Trơn</option>
+        </select>
+        <div style="display:flex; gap:5px; align-items:center; margin-left:auto;" id="swatchRow">
+          <div class="swatch active" data-color="#22201C" style="background:#22201C;"></div>
+          <div class="swatch" data-color="#4F5E46" style="background:#4F5E46;"></div>
+          <div class="swatch" data-color="#8E2E26" style="background:#8E2E26;"></div>
+          <div class="swatch" data-color="#254E70" style="background:#254E70;"></div>
+          <div class="swatch" data-color="#A98038" style="background:#A98038;"></div>
+        </div>
+        <div style="display:flex; gap:5px; width:100%; align-items:center; padding-top:2px;">
+          <span class="muted" style="font-size:11px;">Cỡ nét</span>
+          <input type="range" id="penWidth" min="1.5" max="12" step="0.5" value="3.5" style="flex:1; accent-color:var(--olive);" />
+          <button class="tool-btn" id="btnExportPng">Xuất PNG</button>
+          <button class="tool-btn" id="btnSharePng">Chia sẻ</button>
+          <button class="tool-btn" id="btnNotesIndex">Danh sách</button>
+        </div>
+      </div>
+
+      <div class="spen-canvas-wrap" id="spenWrap">
+        <canvas id="spenCanvas"></canvas>
+        <div class="spen-status-pill" id="spenStatus">S Pen · Lực nhấn + Tì tay</div>
+      </div>
+
+      <div class="spen-text-bar">
+        <input type="text" id="dayTextNote" placeholder="Ghi chú chữ nhanh cho ngày này (tự lưu)..." />
+      </div>
+    </section>
+
+    <section class="tab-view" id="view-tools">
+      <div class="seg-tabs">
+        <button class="seg-tab active" data-sub="finder">Tìm ngày đẹp</button>
+        <button class="seg-tab" data-sub="iching">Kinh Dịch</button>
+        <button class="seg-tab" data-sub="settings">Cài đặt</button>
+      </div>
+      <div id="tools-body"></div>
+    </section>
+
+    <section class="tab-view no-scroll" id="view-ai">
+      <div class="chat-wrap">
+        <div class="chat-quick" id="aiQuickRow">
+          <button class="quick-chip" data-q="Hôm nay tôi nên ưu tiên làm việc gì và cần tránh gì?">Việc nên làm hôm nay</button>
+          <button class="quick-chip" data-q="Phân tích giờ đẹp nhất trong ngày để làm việc quan trọng.">Giờ đẹp nhất</button>
+          <button class="quick-chip" data-q="Xem mức độ hợp tuổi của tôi với ngày hôm nay.">Độ hợp tuổi</button>
+          <button class="quick-chip" data-q="Gợi ý dưỡng sinh theo Tý Ngọ Lưu Chú giờ hiện tại.">Tý Ngọ Lưu Chú</button>
+          <button class="quick-chip" data-q="Luận giải quẻ Kinh Dịch tôi vừa gieo gắn với bối cảnh hiện tại.">Luận quẻ Dịch</button>
+        </div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-input-bar">
+          <input type="text" id="chatInput" placeholder="Hỏi AI về ngày đẹp, công việc, quẻ Dịch..." />
+          <button class="send-btn" id="chatSend">Gửi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="today"><span class="ico">📅</span>Hôm nay</button>
+    <button class="nav-item" data-tab="month"><span class="ico">🗓️</span>Tháng</button>
+    <button class="nav-item" data-tab="spen"><span class="ico">✒️</span>S Pen</button>
+    <button class="nav-item" data-tab="tools"><span class="ico">☯️</span>Tiện ích</button>
+    <button class="nav-item" data-tab="ai"><span class="ico">💬</span>Hỏi AI</button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+  const CHI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+  const WEEKDAYS = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const HOUR_RANGES = ['23-01','01-03','03-05','05-07','07-09','09-11','11-13','13-15','15-17','17-19','19-21','21-23'];
+
+  const NAP_AM = [
+    ['Hải Trung Kim','Kim'], ['Lư Trung Hỏa','Hỏa'], ['Đại Lâm Mộc','Mộc'], ['Lộ Bàng Thổ','Thổ'], ['Kiếm Phong Kim','Kim'],
+    ['Sơn Đầu Hỏa','Hỏa'], ['Giản Hạ Thủy','Thủy'], ['Thành Đầu Thổ','Thổ'], ['Bạch Lạp Kim','Kim'], ['Dương Liễu Mộc','Mộc'],
+    ['Tuyền Trung Thủy','Thủy'], ['Ốc Thượng Thổ','Thổ'], ['Tích Lịch Hỏa','Hỏa'], ['Tùng Bách Mộc','Mộc'], ['Trường Lưu Thủy','Thủy'],
+    ['Sa Trung Kim','Kim'], ['Sơn Hạ Hỏa','Hỏa'], ['Bình Địa Mộc','Mộc'], ['Bích Thượng Thổ','Thổ'], ['Kim Bạch Kim','Kim'],
+    ['Phúc Đăng Hỏa','Hỏa'], ['Thiên Hà Thủy','Thủy'], ['Đại Trạch Thổ','Thổ'], ['Thoa Xuyến Kim','Kim'], ['Tang Đố Mộc','Mộc'],
+    ['Đại Khê Thủy','Thủy'], ['Sa Trung Thổ','Thổ'], ['Thiên Thượng Hỏa','Hỏa'], ['Thạch Lựu Mộc','Mộc'], ['Đại Hải Thủy','Thủy']
+  ];
+
+  const TIET_KHI = [
+    'Xuân phân','Thanh minh','Cốc vũ','Lập hạ','Tiểu mãn','Mang chủng',
+    'Hạ chí','Tiểu thử','Đại thử','Lập thu','Xử thử','Bạch lộ',
+    'Thu phân','Hàn lộ','Sương giáng','Lập đông','Tiểu tuyết','Đại tuyết',
+    'Đông chí','Tiểu hàn','Đại hàn','Lập xuân','Vũ thủy','Kinh trập'
+  ];
+
+  const TRUC = [
+    { name:'Kiến', ok:'Khởi đầu kế hoạch, gặp gỡ, đi xa, học hỏi', no:'Động thổ đào đất, an táng' },
+    { name:'Trừ', ok:'Dọn dẹp, chữa bệnh, cắt bỏ thói quen xấu, giải hạn', no:'Cưới hỏi, ký hợp đồng mở rộng' },
+    { name:'Mãn', ok:'Cúng tế, nhập kho, tổng kết, thu hồi công nợ', no:'Động thổ, nhậm chức mới' },
+    { name:'Bình', ok:'Cầu an, hòa giải, giao dịch nhỏ ổn định', no:'Khởi công lớn, tranh tụng' },
+    { name:'Định', ok:'Ký kết, giao dịch, mua bán, cưới hỏi, lập ước', no:'Thưa kiện, xuất hành xa gấp' },
+    { name:'Chấp', ok:'Xây dựng, tuyển dụng, giữ vững lập trường, trồng cây', no:'Xuất hành, mở kho xuất tiền' },
+    { name:'Phá', ok:'Phá dỡ cũ, chữa bệnh, xử lý dứt điểm việc tồn đọng', no:'Khai trương, ký hợp đồng, cưới hỏi' },
+    { name:'Nguy', ok:'Cẩn trọng, nghỉ ngơi, cúng lễ cầu bình an', no:'Đi xa sông núi, đầu tư mạo hiểm' },
+    { name:'Thành', ok:'Khai trương, ký kết, nhập học, mua xe, lập nghiệp', no:'Kiện tụng, cãi vã' },
+    { name:'Thu', ok:'Thu hoạch, gom tiền, lập kế hoạch tiết kiệm, nhập kho', no:'An táng, mở đầu việc mạo hiểm' },
+    { name:'Khai', ok:'Khai trương, xuất hành, nhậm chức, động thổ, gặp đối tác', no:'An táng' },
+    { name:'Bế', ok:'Đóng sổ, bảo dưỡng, thiền định, nghỉ ngơi, cất giữ', no:'Khai trương, cưới hỏi, xuất hành' }
+  ];
+
+  const THAN_12 = [
+    { name:'Thanh Long', good:true }, { name:'Minh Đường', good:true },
+    { name:'Thiên Hình', good:false }, { name:'Chu Tước', good:false },
+    { name:'Kim Quỹ', good:true }, { name:'Thiên Đức', good:true },
+    { name:'Bạch Hổ', good:false }, { name:'Ngọc Đường', good:true },
+    { name:'Thiên Lao', good:false }, { name:'Huyền Vũ', good:false },
+    { name:'Tư Mệnh', good:true }, { name:'Câu Trận', good:false }
+  ];
+  const THAN_START_OFFSET = { 2:0, 8:0, 3:2, 9:2, 4:4, 10:4, 5:6, 11:6, 0:8, 6:8, 1:10, 7:10 };
+
+  const HOANG_DAO_HOURS = {
+    0:[0,1,3,6,8,9], 6:[0,1,3,6,8,9],
+    1:[2,3,5,8,10,11], 7:[2,3,5,8,10,11],
+    2:[0,1,4,5,7,10], 8:[0,1,4,5,7,10],
+    3:[0,2,3,6,7,9], 9:[0,2,3,6,7,9],
+    4:[2,4,5,8,9,11], 10:[2,4,5,8,9,11],
+    5:[1,4,6,7,10,11], 11:[1,4,6,7,10,11]
+  };
+
+  const SAO_28 = [
+    ['Giác','Tốt','Mộc Giao Long'],['Cang','Xấu','Kim Long'],['Đê','Xấu','Thổ Lạc'],['Phòng','Tốt','Nhật Thố'],
+    ['Tâm','Xấu','Nguyệt Hồ'],['Vĩ','Tốt','Hỏa Hổ'],['Cơ','Tốt','Thủy Báo'],
+    ['Đẩu','Tốt','Mộc Giải'],['Ngưu','Xấu','Kim Ngưu'],['Nữ','Xấu','Thổ Bức'],['Hư','Xấu','Nhật Thử'],
+    ['Nguy','Xấu','Nguyệt Yến'],['Thất','Tốt','Hỏa Trư'],['Bích','Tốt','Thủy Dư'],
+    ['Khuê','Xấu','Mộc Lang'],['Lâu','Tốt','Kim Cẩu'],['Vị','Tốt','Thổ Trĩ'],['Mão','Xấu','Nhật Kê'],
+    ['Tất','Tốt','Nguyệt Ô'],['Chủy','Xấu','Hỏa Hầu'],['Sâm','Tốt','Thủy Viên'],
+    ['Tỉnh','Tốt','Mộc Ngạn'],['Quỷ','Xấu','Kim Dương'],['Liễu','Xấu','Thổ Chướng'],['Tinh','Xấu','Nhật Mã'],
+    ['Trương','Tốt','Nguyệt Lộc'],['Dực','Xấu','Hỏa Xà'],['Chẩn','Tốt','Thủy Dẫn']
+  ];
+
+  const HY_THAN = ['Đông Bắc','Tây Bắc','Tây Nam','Chính Nam','Đông Nam','Đông Bắc','Tây Bắc','Tây Nam','Chính Nam','Đông Nam'];
+  const TAI_THAN = ['Đông Nam','Đông Nam','Chính Đông','Chính Đông','Chính Bắc','Chính Nam','Tây Nam','Tây Nam','Chính Tây','Tây Bắc'];
+
+  const TY_NGO_LUU_CHU = [
+    { kinh:'Kinh Đởm', tip:'Nên ngủ sâu trước 23h để mật bài tiết và khí huyết quy tàng.' },
+    { kinh:'Kinh Can', tip:'Can tàng huyết. Nghỉ ngơi yên tĩnh, hạn chế dùng màn hình hoặc thức khuya.' },
+    { kinh:'Kinh Phế', tip:'Phế chủ khí toàn thân. Giữ ấm cổ ngực, ngủ sâu giúp điều hòa hơi thở.' },
+    { kinh:'Kinh Đại Trường', tip:'Uống một cốc nước ấm, tập hít thở và đi vệ sinh buổi sáng.' },
+    { kinh:'Kinh Vị', tip:'Ăn sáng ấm nóng, đầy đủ dinh dưỡng để nuôi dương khí cả ngày.' },
+    { kinh:'Kinh Tỳ', tip:'Thời điểm vàng cho tư duy sáng tạo, làm việc trí óc và xử lý phân tích.' },
+    { kinh:'Kinh Tâm', tip:'Ăn trưa vừa đủ, chợp mắt 15–20 phút dưỡng tâm huyết.' },
+    { kinh:'Kinh Tiểu Trường', tip:'Uống đủ nước, giải quyết việc giao tiếp và xử lý hồ sơ chi tiết.' },
+    { kinh:'Kinh Bàng Quang', tip:'Năng lượng dồi dào — hợp tập thể thao (cầu lông, chạy bộ), học tập sâu.' },
+    { kinh:'Kinh Thận', tip:'Thư giãn dần, uống trà ấm nhẹ, giảm bớt căng thẳng công việc.' },
+    { kinh:'Kinh Tâm Bào', tip:'Sinh hoạt gia đình, đọc sách nhẹ nhàng, tránh tranh luận gay gắt.' },
+    { kinh:'Kinh Tam Tiêu', tip:'Chuẩn bị ngủ, ngâm chân nước ấm hoặc xoa huyệt Dũng Tuyền.' }
+  ];
+
+  const LUC_XUNG = {0:6, 6:0, 1:7, 7:1, 2:8, 8:2, 3:9, 9:3, 4:10, 10:4, 5:11, 11:5};
+  const LUC_HOP = {0:1, 1:0, 2:11, 11:2, 3:10, 10:3, 4:9, 9:4, 5:8, 8:5, 6:7, 7:6};
+  const TAM_HOP_GROUPS = [[0,4,8],[1,5,9],[2,6,10],[3,7,11]];
+  const DUONG_CONG_KY = {1:[13],2:[11],3:[9],4:[7],5:[5],6:[3],7:[1,29],8:[27],9:[25],10:[23],11:[21],12:[19]};
+  const SAT_CHU_CHI = [5,0,7,3,8,10,1,4,6,11,3,9];
+
+  // 8 Trigrams — strictly bottom-to-top (hào 1, hào 2, hào 3; 1=Dương liền, 0=Âm đứt)
+  const TRIGRAMS = [
+    { key:'111', name:'Càn', vn:'Trời', sym:'☰' },
+    { key:'110', name:'Đoài', vn:'Đầm', sym:'☱' },
+    { key:'101', name:'Ly', vn:'Lửa', sym:'☲' },
+    { key:'100', name:'Chấn', vn:'Sấm', sym:'☳' },
+    { key:'011', name:'Tốn', vn:'Gió', sym:'☴' },
+    { key:'010', name:'Khảm', vn:'Nước', sym:'☵' },
+    { key:'001', name:'Cấn', vn:'Núi', sym:'☶' },
+    { key:'000', name:'Khôn', vn:'Đất', sym:'☷' }
+  ];
+
+  // 64 Hexagrams keyed by "lowerIdx_upperIdx"
+  const HEX_64 = {
+    '0_0':[1,'Thuần Càn','Quẻ đại cát, thế mạnh đi lên. Nên chủ động kiến tạo nhưng biết dừng đúng lúc, giữ khiêm cung.'],
+    '7_7':[2,'Thuần Khôn','Thuận theo thời thế, kiên nhẫn nâng đỡ và tích lũy nội lực. Không nên tranh tiên.'],
+    '3_5':[3,'Thủy Lôi Truân','Khởi đầu còn gian nan, rối ren. Vững chí xây nền móng, tìm người đồng hành tin cậy.'],
+    '5_6':[4,'Sơn Thủy Mông','Còn điểm mù thông tin. Nên học hỏi, tham vấn người có kinh nghiệm trước khi quyết định.'],
+    '0_5':[5,'Thủy Thiên Nhu','Chờ đợi thời cơ chín muồi trong sự chuẩn bị chu đáo. Vội vàng sẽ mất lợi.'],
+    '5_0':[6,'Thiên Thủy Tụng','Dễ nảy sinh bất đồng, tranh cãi. Nên hòa giải, giữ giấy tờ rõ ràng, tránh đối đầu.'],
+    '5_7':[7,'Địa Thủy Sư','Cần kỷ luật, tổ chức chặt chẽ và người chỉ huy sáng suốt. Dụng nhân cẩn trọng.'],
+    '7_5':[8,'Thủy Địa Tỷ','Thân thiện, gắn kết cộng đồng và đối tác. Chọn bạn mà chơi, giữ chữ tín.'],
+    '0_4':[9,'Phong Thiên Tiểu Súc','Tích lũy nhỏ, tiến chậm mà chắc. Chưa phù hợp bước nhảy vọt quá lớn.'],
+    '1_0':[10,'Thiên Trạch Lý','Đi trên đất khó cần lễ nghĩa và chừng mực. Giữ đúng quy trình thì bình an.'],
+    '0_7':[11,'Địa Thiên Thái','Thông hanh, thuận lợi, giao hòa trong ngoài. Thời điểm tốt để mở rộng và kết nối.'],
+    '7_0':[12,'Thiên Địa Bĩ','Khí chưa thông, dễ bế tắc. Nên thu mình bảo toàn lực, rà soát nội bộ chờ vận chuyển.'],
+    '2_0':[13,'Thiên Hỏa Đồng Nhân','Hợp tác công tâm, tìm tiếng nói chung với tập thể thì việc lớn dễ thành.'],
+    '0_2':[14,'Hỏa Thiên Đại Hữu','Sở hữu rộng lớn, thời vận sáng. Biết chia sẻ và giữ đạo lý sẽ bền lâu.'],
+    '6_7':[15,'Địa Sơn Khiêm','Càng khiêm tốn càng được kính trọng và hanh thông. Quẻ rất đẹp cho mọi việc.'],
+    '7_3':[16,'Lôi Địa Dự','Khí thế phấn khởi, thuận lợi lập kế hoạch và huy động nguồn lực. Tránh chủ quan.'],
+    '3_1':[17,'Trạch Lôi Tùy','Linh hoạt thích nghi theo hoàn cảnh mới, buông bỏ cố chấp sẽ gặp quý nhân.'],
+    '4_6':[18,'Sơn Phong Cổ','Cần chấn chỉnh việc cũ đã hư hỏng, dọn dẹp tồn đọng để tái sinh năng lượng.'],
+    '1_7':[19,'Địa Trạch Lâm','Khí dương tăng trưởng, cơ hội đang đến gần. Chủ động quan sát và chăm sóc đội ngũ.'],
+    '7_4':[20,'Phong Địa Quan','Quan sát kỹ lưỡng bức tranh tổng thể trước khi hành động. Chiêm nghiệm sâu.'],
+    '3_2':[21,'Hỏa Lôi Phệ Hạp','Phải quyết đoán tháo gỡ nút thắt, thẳng thắn xử lý trở ngại bằng lý lẽ.'],
+    '2_6':[22,'Sơn Hỏa Bí','Chú trọng thẩm mỹ, hình thức tinh tế nhưng đừng quên cốt lõi thực chất.'],
+    '7_6':[23,'Sơn Địa Bác','Thế đi xuống, dễ hao hụt. Nên giữ chặt tài sản, dừng mở rộng mạo hiểm.'],
+    '3_7':[24,'Địa Lôi Phục','Dương khí hồi sinh, mở ra chu kỳ mới tươi sáng. Tiến từng bước nhẹ nhàng.'],
+    '3_0':[25,'Thiên Lôi Vô Vọng','Chân thành, không mưu cầu viển vông. Hành sự ngay thẳng sẽ tự nhiên bình an.'],
+    '0_6':[26,'Sơn Thiên Đại Súc','Tích tụ lớn về tri thức và tài lực. Đủ sức đảm đương trọng trách mới.'],
+    '3_6':[27,'Sơn Lôi Di','Cẩn trọng lời nói và ăn uống, nuôi dưỡng thân tâm lẫn người xung quanh.'],
+    '4_1':[28,'Trạch Phong Đại Quá','Gánh nặng quá mức bình thường. Cần cơ cấu lại áp lực, chớ cố gồng quá sức.'],
+    '5_5':[29,'Thuần Khảm','Hiểm trở nối tiếp. Giữ tâm tĩnh lặng như nước chảy, bền bỉ rồi sẽ vượt qua.'],
+    '2_2':[30,'Thuần Ly','Sáng suốt, rõ ràng, tỏa sáng trí tuệ. Cần giữ điểm tựa vững chắc và sự điềm đạm.'],
+    '6_1':[31,'Trạch Sơn Hàm','Cảm ứng tự nhiên, hòa hợp nhân tâm. Rất tốt cho kết nối, thương lượng, tình cảm.'],
+    '4_3':[32,'Lôi Phong Hằng','Bền bỉ, nhất quán với mục tiêu dài hạn. Không nên thay đổi hướng đi liên tục.'],
+    '6_0':[33,'Thiên Sơn Độn','Nên chủ động lùi một bước để bảo toàn thế mạnh, tránh đối đầu trực diện.'],
+    '0_3':[34,'Lôi Thiên Đại Tráng','Khí lực dồi dào nhưng cần tiết chế kẻo nóng vội vượt quá giới hạn.'],
+    '7_2':[35,'Hỏa Địa Tấn','Thăng tiến rõ rệt, công danh sáng. Tận dụng cơ hội để khẳng định giá trị.'],
+    '2_7':[36,'Địa Hỏa Minh Di','Tài năng tạm bị che lấp. Nên ẩn mình, nhẫn nại và giữ ngọn lửa nội tâm.'],
+    '2_4':[37,'Phong Hỏa Gia Nhân','Ổn định hậu phương, gia đạo êm ấm thì việc ngoài mới vững vàng.'],
+    '1_2':[38,'Hỏa Trạch Khuê','Quan điểm khác biệt, dễ lệch pha. Chấp nhận góc nhìn riêng để hợp tác nhỏ.'],
+    '6_5':[39,'Thủy Sơn Kiển','Đường đi còn trở ngại. Nên dừng lại rà soát, tìm lời khuyên thay vì cố chấp.'],
+    '5_3':[40,'Lôi Thủy Giải','Khó khăn đang được tháo gỡ. Hành động dứt khoát và sớm buông bỏ oán trách.'],
+    '1_6':[41,'Sơn Trạch Tổn','Giảm bớt dục vọng và chi phí thừa để bồi đắp gốc rễ lâu dài.'],
+    '3_4':[42,'Phong Lôi Ích','Thời vận gia tăng, có lợi cho đầu tư tri thức, mở rộng hợp tác và giúp người.'],
+    '0_1':[43,'Trạch Thiên Quải','Cần quyết liệt cắt bỏ cái xấu hoặc thói quen cũ nhưng tránh gay gắt cực đoan.'],
+    '4_0':[44,'Thiên Phong Cấu','Có yếu tố bất ngờ xâm nhập. Tỉnh táo phòng ngừa rủi ro tiềm ẩn.'],
+    '7_1':[45,'Trạch Địa Tụy','Tụ họp nhân tài, nguồn lực và tài khí. Chuẩn bị kỹ phương án dự phòng.'],
+    '4_7':[46,'Địa Phong Thăng','Tiến bộ từng nấc vững chắc như cây vươn cao. Nhẫn nại sẽ gặt hái.'],
+    '5_1':[47,'Trạch Thủy Khốn','Giai đoạn thử thách ý chí và tài chính. Giữ bình tĩnh, tiết kiệm, không than vãn.'],
+    '4_5':[48,'Thủy Phong Tỉnh','Nguồn lực cốt lõi vẫn còn sâu bên trong. Bảo dưỡng hệ thống và nâng cao chất lượng.'],
+    '2_1':[49,'Trạch Hỏa Cách','Đã đến lúc đổi mới, cải cách quy trình hoặc thay đổi tư duy cũ.'],
+    '4_2':[50,'Hỏa Phong Đỉnh','Ổn định nền tảng mới, nuôi dưỡng tinh hoa và tầm nhìn lớn.'],
+    '3_3':[51,'Thuần Chấn','Biến động bất ngờ đánh thức sự tỉnh táo. Điềm tĩnh ứng biến sẽ chuyển nguy thành an.'],
+    '6_6':[52,'Thuần Cấn','Dừng đúng lúc, tĩnh tâm chiêm nghiệm. Chưa nên vội vã xoay chuyển cục diện.'],
+    '6_4':[53,'Phong Sơn Tiệm','Tiến triển tuần tự đúng quy luật. Chậm rãi, chắc chắn sẽ bền lâu.'],
+    '1_3':[54,'Lôi Trạch Quy Muội','Vị thế chưa thuận hoặc còn ràng buộc. Không nên đặt kỳ vọng quá lớn.'],
+    '2_3':[55,'Lôi Hỏa Phong','Đỉnh cao rực rỡ nhưng cần dự phòng lúc thịnh qua suy. Minh bạch và quyết đoán.'],
+    '6_2':[56,'Hỏa Sơn Lữ','Giai đoạn di chuyển, công tác hoặc tạm thời. Giữ khiêm tốn và thận trọng giấy tờ.'],
+    '4_4':[57,'Thuần Tốn','Mềm mỏng, thấm sâu và thuyết phục khéo léo sẽ hóa giải được lực cản.'],
+    '1_1':[58,'Thuần Đoài','Niềm vui, giao lưu, thuyết giảng và chia sẻ thuận lợi. Nói năng chừng mực.'],
+    '5_4':[59,'Phong Thủy Hoán','Giải tỏa u uất, tháo gỡ định kiến để khí lưu thông trở lại.'],
+    '1_5':[60,'Thủy Trạch Tiết','Thiết lập giới hạn, kỷ luật ngân sách và thời gian hợp lý để giữ cân bằng.'],
+    '1_4':[61,'Phong Trạch Trung Phu','Chữ tín và sự chân thành cảm hóa được cả việc khó nhất.'],
+    '6_3':[62,'Lôi Sơn Tiểu Quá','Chỉ nên làm việc nhỏ, giữ chuẩn mực cẩn trọng. Chớ mưu sự quá tầm.'],
+    '2_5':[63,'Thủy Hỏa Ký Tế','Việc đã hanh thông, tạm ổn định. Đừng lơ là phòng ngừa sơ suất phút chót.'],
+    '5_2':[64,'Hỏa Thủy Vị Tế','Chưa hoàn tất trọn vẹn, còn nhiều tiềm năng phía trước. Cần thêm bước hoàn thiện.']
+  };
+
+  function jdFromDate(dd, mm, yy) {
+    const a = Math.floor((14 - mm) / 12);
+    const y = yy + 4800 - a;
+    const m = mm + 12 * a - 3;
+    let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    if (jd < 2299161) jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+    return jd;
+  }
+
+  function newMoon(k) {
+    const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+    let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+    C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
+    C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
+    C1 = C1 + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M));
+    C1 = C1 - 0.0006 * Math.sin(dr * (2 * F + Mpr)) + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+    const deltat = (T < -11)
+      ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+      : -0.000278 + 0.000265 * T + 0.000262 * T2;
+    return Jd1 + C1 - deltat;
+  }
+
+  function getNewMoonDay(k, tz = 7) { return Math.floor(newMoon(k) + 0.5 + tz / 24); }
+
+  function sunLongitudeRad(jdn) {
+    const T = (jdn - 2451545.0) / 36525, T2 = T * T, dr = Math.PI / 180;
+    const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    const DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M)
+      + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M)
+      + 0.000290 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) * dr;
+    return L - Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+  }
+
+  function getSunLongitude(dayNum, tz = 7) { return Math.floor(sunLongitudeRad(dayNum - 0.5 - tz / 24) / Math.PI * 6); }
+  function getTietKhiIdx(dayNum, tz = 7) { return Math.floor(sunLongitudeRad(dayNum + 0.5 - tz / 24) / (Math.PI / 12)) % 24; }
+
+  function getLunarMonth11(yy, tz = 7) {
+    const off = jdFromDate(31, 12, yy) - 2415021;
+    const k = Math.floor(off / 29.530588853);
+    let nm = getNewMoonDay(k, tz);
+    if (getSunLongitude(nm, tz) >= 9) nm = getNewMoonDay(k - 1, tz);
+    return nm;
+  }
+
+  function getLeapMonthOffset(a11, tz = 7) {
+    const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+    let last = 0, i = 1;
+    let arc = getSunLongitude(getNewMoonDay(k + i, tz), tz);
+    do { last = arc; i++; arc = getSunLongitude(getNewMoonDay(k + i, tz), tz); } while (arc !== last && i < 14);
+    return i - 1;
+  }
+
+  function solarToLunar(dd, mm, yy, tz = 7) {
+    const dayNumber = jdFromDate(dd, mm, yy);
+    const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+    let monthStart = getNewMoonDay(k + 1, tz);
+    if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+    let a11 = getLunarMonth11(yy, tz), b11 = a11, lunarYear;
+    if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, tz); }
+    else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, tz); }
+    const lunarDay = dayNumber - monthStart + 1;
+    const diff = Math.floor((monthStart - a11) / 29);
+    let lunarLeap = 0, lunarMonth = diff + 11;
+    if (b11 - a11 > 365) {
+      const leapDiff = getLeapMonthOffset(a11, tz);
+      if (diff >= leapDiff) { lunarMonth = diff + 10; if (diff === leapDiff) lunarLeap = 1; }
+    }
+    if (lunarMonth > 12) lunarMonth -= 12;
+    if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+    return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap, jd: dayNumber };
+  }
+
+  function getSexagenaryIndex(canIdx, chiIdx) {
+    for (let i = 0; i < 60; i++) if (i % 10 === canIdx && i % 12 === chiIdx) return i;
+    return 0;
+  }
+
+  function hanhRelation(dayHanh, userHanh) {
+    const order = ['Mộc','Hỏa','Thổ','Kim','Thủy'];
+    const d = order.indexOf(dayHanh), u = order.indexOf(userHanh);
+    if (d === u) return { label:'Bình hòa', score:1, desc:'Cùng hành, dễ cân bằng' };
+    if ((d + 1) % 5 === u) return { label:'Tương sinh (+)', score:2, desc:'Ngày sinh bản mệnh, thuận lợi' };
+    if ((u + 1) % 5 === d) return { label:'Sinh xuất', score:0, desc:'Mệnh sinh ngày, dễ hao sức' };
+    if ((d + 2) % 5 === u) return { label:'Tương khắc (-)', score:-2, desc:'Ngày khắc mệnh, nên thận trọng' };
+    return { label:'Khắc xuất', score:0, desc:'Mệnh khắc ngày, cần nỗ lực kiểm soát' };
+  }
+
+  function getAlmanac(dateObj, userBirthYear = 1984) {
+    const dd = dateObj.getDate(), mm = dateObj.getMonth() + 1, yy = dateObj.getFullYear();
+    const l = solarToLunar(dd, mm, yy, 7);
+    const jd = l.jd;
+    const dCan = (jd + 9) % 10, dChi = (jd + 1) % 12;
+    const yCan = (l.year + 6) % 10, yChi = (l.year + 8) % 12;
+    const mChi = (l.month + 1) % 12;
+    const mCanStart = ((yCan % 5) * 2 + 2) % 10;
+    const mCan = (mCanStart + (l.month - 1)) % 10;
+    const napAm = NAP_AM[Math.floor(getSexagenaryIndex(dCan, dChi) / 2)];
+    const tietIdx = getTietKhiIdx(jd, 7);
+    const truc = TRUC[(dChi - mChi + 12) % 12];
+    const than = THAN_12[(dChi - (THAN_START_OFFSET[mChi] ?? 0) + 12) % 12];
+    const sao = SAO_28[(jd + 11) % 28];
+
+    const hCanStart = (dCan % 5) * 2;
+    const hdList = HOANG_DAO_HOURS[dChi] || [];
+    const hours = CHI.map((chiName, i) => ({
+      chi: chiName, can: CAN[(hCanStart + i) % 10], range: HOUR_RANGES[i],
+      hoang: hdList.includes(i), tyNgo: TY_NGO_LUU_CHU[i]
+    }));
+
+    const taboos = [];
+    if ([3,7,13,18,22,27].includes(l.day)) taboos.push('Tam Nương');
+    if ([5,14,23].includes(l.day)) taboos.push('Nguyệt Kỵ');
+    if ((DUONG_CONG_KY[l.month] || []).includes(l.day)) taboos.push('Dương Công Kỵ Nhật');
+    if (dChi === SAT_CHU_CHI[l.month - 1]) taboos.push('Sát Chủ');
+
+    const uCan = (userBirthYear + 6) % 10, uChi = (userBirthYear + 8) % 12;
+    const uNapAm = NAP_AM[Math.floor(getSexagenaryIndex(uCan, uChi) / 2)];
+    const rel = hanhRelation(napAm[1], uNapAm[1]);
+    let chiCompat = 'Bình', chiScore = 0;
+    if (LUC_XUNG[dChi] === uChi) { chiCompat = 'Lục Xung (kỵ)'; chiScore = -2; }
+    else if (LUC_HOP[dChi] === uChi) { chiCompat = 'Lục Hợp (tốt)'; chiScore = 2; }
+    else if (TAM_HOP_GROUPS.some(g => g.includes(dChi) && g.includes(uChi))) { chiCompat = 'Tam Hợp (đại cát)'; chiScore = 2; }
+
+    let totalScore = 50 + (than.good ? 16 : -10) + ((sao[1] === 'Tốt') ? 10 : -6);
+    if (['Khai','Thành','Định','Mãn','Trừ'].includes(truc.name)) totalScore += 10;
+    if (['Phá','Nguy','Bế'].includes(truc.name)) totalScore -= 12;
+    totalScore -= taboos.length * 11;
+    totalScore += rel.score * 6 + chiScore * 6;
+    totalScore = Math.max(10, Math.min(99, totalScore));
+
+    return {
+      solar: { d: dd, m: mm, y: yy, dow: dateObj.getDay(), iso: toIso(dateObj) },
+      lunar: l,
+      canChiDay: `${CAN[dCan]} ${CHI[dChi]}`,
+      canChiMonth: `${CAN[mCan]} ${CHI[mChi]}`,
+      canChiYear: `${CAN[yCan]} ${CHI[yChi]}`,
+      dCan, dChi, mChi, yCan, yChi,
+      napAm: napAm[0], napAmHanh: napAm[1],
+      tietKhi: TIET_KHI[tietIdx], truc, than, sao, hours,
+      hyThan: HY_THAN[dCan], taiThan: TAI_THAN[dCan], taboos,
+      user: { year: userBirthYear, canChi: `${CAN[uCan]} ${CHI[uChi]}`, napAm: uNapAm[0], hanh: uNapAm[1], rel, chiCompat, chiScore },
+      score: totalScore
+    };
+  }
+
+  const DB_NAME = 'LichAmCatTuongDB', STORE_NOTES = 'spenNotes';
+  let idb = null;
+  function openDB() {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NOTES)) db.createObjectStore(STORE_NOTES, { keyPath: 'dateKey' });
+        };
+        req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+  }
+  function dbGet(dateKey) {
+    return new Promise((resolve) => {
+      if (!idb) { try { resolve(JSON.parse(localStorage.getItem('note_' + dateKey) || 'null')); } catch { resolve(null); } return; }
+      const tx = idb.transaction(STORE_NOTES, 'readonly');
+      const req = tx.objectStore(STORE_NOTES).get(dateKey);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  }
+  function dbPut(record) {
+    return new Promise((resolve) => {
+      if (!idb) { try { localStorage.setItem('note_' + record.dateKey, JSON.stringify(record)); } catch {} resolve(true); return; }
+      const tx = idb.transaction(STORE_NOTES, 'readwrite');
+      tx.objectStore(STORE_NOTES).put(record);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  }
+  function dbGetAll() {
+    return new Promise((resolve) => {
+      if (!idb) {
+        const out = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('note_')) { try { out.push(JSON.parse(localStorage.getItem(k))); } catch {} }
+        }
+        resolve(out); return;
+      }
+      const tx = idb.transaction(STORE_NOTES, 'readonly');
+      const req = tx.objectStore(STORE_NOTES).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  }
+  function dbGetAllKeysSet() {
+    return dbGetAll().then(list => {
+      const s = new Set();
+      list.forEach(item => { if ((item.strokes && item.strokes.length) || (item.text && item.text.trim())) s.add(item.dateKey); });
+      return s;
+    });
+  }
+
+  function toIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function fromIso(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+  function loadSettings() {
+    try {
+      return Object.assign({ theme:'light', birthYear:1984, gender:'nam', apiKey:'', model:'gemini-2.5-flash', paper:'dot', palmReject:true }, JSON.parse(localStorage.getItem('licham_settings') || '{}'));
+    } catch { return { theme:'light', birthYear:1984, gender:'nam', apiKey:'', model:'gemini-2.5-flash', paper:'dot', palmReject:true }; }
+  }
+  function saveSettings() { localStorage.setItem('licham_settings', JSON.stringify(state.settings)); }
+
+  const state = {
+    selectedDate: new Date(),
+    calMonth: new Date().getMonth(),
+    calYear: new Date().getFullYear(),
+    tab: 'today',
+    toolSub: 'finder',
+    settings: loadSettings(),
+    noteKeys: new Set(),
+    lastHex: null,
+    chat: []
+  };
+  try { state.chat = JSON.parse(localStorage.getItem('licham_chat') || '[]'); } catch { state.chat = []; }
+
+  const isNative = () => !!(window.AndroidBridge && window.AndroidBridge.isNativeApp && window.AndroidBridge.isNativeApp());
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+  function applyTheme(theme) {
+    state.settings.theme = theme; saveSettings();
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('meta-theme').setAttribute('content', theme === 'dark' ? '#141512' : '#F6F4EE');
+    if (isNative()) window.AndroidBridge.setThemeMode(theme);
+    if (state.tab === 'spen') redrawCanvas();
+  }
+  function getCurrentHourChiIdx() { return Math.floor(((new Date().getHours() + 1) % 24) / 2); }
+
+  function renderToday() {
+    const alm = getAlmanac(state.selectedDate, state.settings.birthYear);
+    const curHourChi = (alm.solar.iso === toIso(new Date())) ? getCurrentHourChiIdx() : -1;
+    const tyNgo = TY_NGO_LUU_CHU[curHourChi >= 0 ? curHourChi : getCurrentHourChiIdx()];
+    const hasNote = state.noteKeys.has(alm.solar.iso);
+    const scoreColor = alm.score >= 70 ? 'good' : (alm.score <= 42 ? 'bad' : 'gold');
+    const el = document.getElementById('view-today');
+    el.innerHTML = `
+      <div class="hero">
+        <div class="date-nav">
+          <button class="icon-btn" id="prevDay">‹</button>
+          <span class="weekday-pill">${WEEKDAYS[alm.solar.dow]}</span>
+          <button class="icon-btn" id="nextDay">›</button>
+        </div>
+        <div class="hero-main">
+          <div>
+            <div class="solar-day">${String(alm.solar.d).padStart(2,'0')}</div>
+            <div class="solar-my">Tháng ${alm.solar.m}, ${alm.solar.y}</div>
+          </div>
+          <div class="lunar-seal-box">
+            <div class="lunar-label">Âm lịch${alm.lunar.leap ? ' (Nhuận)' : ''}</div>
+            <div class="lunar-big">${alm.lunar.day}/${alm.lunar.month}</div>
+            <div class="lunar-sub">Năm ${alm.canChiYear}</div>
+          </div>
+        </div>
+        <div class="status-strip">
+          <span class="chip ${alm.than.good ? 'good' : 'bad'}">${alm.than.good ? '● Ngày Hoàng Đạo' : '● Ngày Hắc Đạo'} · ${alm.than.name}</span>
+          <span class="chip ${scoreColor}">Hợp tuổi: ${alm.score}/100</span>
+          <span class="chip olive">Tiết: ${alm.tietKhi}</span>
+          ${alm.taboos.map(t => `<span class="chip bad">⚠ ${t}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="qa-btn" id="qaSpen"><span>✒️</span>${hasNote ? 'Xem/Sửa Note' : 'Ghi S Pen'}</button>
+        <button class="qa-btn secondary" id="qaAi"><span>💬</span>Hỏi AI ngày này</button>
+        <button class="qa-btn secondary" id="qaIcs"><span>📆</span>Xuất .ICS</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span>Khí Vận & Can Chi</span><span class="muted">${alm.user.canChi} (${alm.user.hanh})</span></h3>
+        <div class="kv-grid">
+          <div class="kv-item"><div class="kv-label">Ngày / Tháng</div><div class="kv-val">${alm.canChiDay} · ${alm.canChiMonth}</div></div>
+          <div class="kv-item"><div class="kv-label">Nạp Âm ngày</div><div class="kv-val">${alm.napAm}</div></div>
+          <div class="kv-item"><div class="kv-label">Trực</div><div class="kv-val">Trực ${alm.truc.name}</div></div>
+          <div class="kv-item"><div class="kv-label">Nhị Thập Bát Tú</div><div class="kv-val">Sao ${alm.sao[0]} (${alm.sao[1]})</div></div>
+          <div class="kv-item"><div class="kv-label">Hướng Hỷ / Tài Thần</div><div class="kv-val">Hỷ: ${alm.hyThan} · Tài: ${alm.taiThan}</div></div>
+          <div class="kv-item"><div class="kv-label">Tương hợp tuổi ${alm.user.year}</div><div class="kv-val">${alm.user.rel.label} · ${alm.user.chiCompat}</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Lời Khuyên Hành Động</h3>
+        <div class="adv-row">
+          <div class="adv-box do"><div class="adv-h">✓ Nên làm</div>${alm.truc.ok}. ${alm.sao[1]==='Tốt' ? 'Sao tốt trợ duyên khởi sự.' : 'Giữ nhịp ổn định.'}</div>
+          <div class="adv-box dont"><div class="adv-h">✕ Nên tránh</div>${alm.truc.no}.${alm.taboos.length ? ' Lưu ý ngày ' + alm.taboos.join(', ') + '.' : ''}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span>12 Giờ Trong Ngày</span><span class="muted">Viền xanh = Hoàng Đạo</span></h3>
+        <div class="hours-grid">
+          ${alm.hours.map((h, idx) => `
+            <div class="hour-pill ${h.hoang ? 'hoang' : ''} ${idx === curHourChi ? 'now' : ''}">
+              <div class="hour-chi">${h.can} ${h.chi}</div>
+              <div class="hour-time">${h.range}h</div>
+              <div class="hour-tag" style="color:${h.hoang ? 'var(--good)' : 'var(--muted)'}">${h.hoang ? 'Hoàng đạo' : 'Hắc đạo'}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span>Tý Ngọ Lưu Chú (Đông y)</span><span class="chip gold">${tyNgo.kinh}</span></h3>
+        <div style="font-size:13.5px; line-height:1.5;">${tyNgo.tip}</div>
+      </div>
+    `;
+    document.getElementById('prevDay').onclick = () => shiftDay(-1);
+    document.getElementById('nextDay').onclick = () => shiftDay(1);
+    document.getElementById('qaSpen').onclick = () => switchTab('spen');
+    document.getElementById('qaAi').onclick = () => {
+      switchTab('ai');
+      document.getElementById('chatInput').value = `Hôm nay ${alm.solar.d}/${alm.solar.m} (${alm.canChiDay}) tôi nên sắp xếp việc quan trọng thế nào?`;
+    };
+    document.getElementById('qaIcs').onclick = () => exportIcs([alm]);
+  }
+
+  function shiftDay(delta) {
+    const d = new Date(state.selectedDate); d.setDate(d.getDate() + delta);
+    state.selectedDate = d; state.calMonth = d.getMonth(); state.calYear = d.getFullYear();
+    renderToday(); if (state.tab === 'spen') loadNoteForSelectedDate();
+  }
+
+  function renderMonth() {
+    const y = state.calYear, m = state.calMonth;
+    const first = new Date(y, m, 1);
+    const startDate = new Date(y, m, 1 - ((first.getDay() + 6) % 7));
+    const todayIso = toIso(new Date()), selIso = toIso(state.selectedDate);
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(startDate); d.setDate(startDate.getDate() + i);
+      const iso = toIso(d);
+      const l = solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
+      const alm = getAlmanac(d, state.settings.birthYear);
+      cells += `
+        <div class="cal-cell ${d.getMonth() !== m ? 'out' : ''} ${iso === selIso ? 'selected' : ''} ${iso === todayIso ? 'today' : ''} ${(l.day === 1 || l.day === 15) ? 'lunar-special' : ''}" data-iso="${iso}">
+          <div class="cal-sol">${d.getDate()}</div>
+          <div class="cal-lun">${l.day === 1 ? l.day + '/' + l.month : l.day}</div>
+          <div class="cal-dots">
+            ${alm.than.good && !alm.taboos.length ? '<span class="dot good"></span>' : ''}
+            ${state.noteKeys.has(iso) ? '<span class="dot note"></span>' : ''}
+          </div>
+        </div>`;
+    }
+    const selAlm = getAlmanac(state.selectedDate, state.settings.birthYear);
+    const el = document.getElementById('view-month');
+    el.innerHTML = `
+      <div class="card">
+        <div class="cal-head">
+          <button class="icon-btn" id="prevM">‹</button>
+          <div class="cal-title">Tháng ${m + 1} / ${y}</div>
+          <button class="icon-btn" id="nextM">›</button>
+        </div>
+        <div class="cal-dow"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+        <div class="cal-grid">${cells}</div>
+        <div style="display:flex; gap:14px; justify-content:center; margin-top:10px;" class="muted">
+          <span><span class="dot good" style="display:inline-block;"></span> Hoàng đạo</span>
+          <span><span class="dot note" style="display:inline-block;"></span> Có ghi chú S Pen</span>
+          <span style="color:var(--seal); font-weight:700;">1/15 Đỏ = Mùng 1/Rằm</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title"><span>Ngày chọn: ${selAlm.solar.d}/${selAlm.solar.m}/${selAlm.solar.y}</span><span class="chip ${selAlm.than.good ? 'good' : 'bad'}">${selAlm.than.name}</span></h3>
+        <div style="font-size:13.5px; line-height:1.55;">
+          Âm lịch: <b>${selAlm.lunar.day}/${selAlm.lunar.month}${selAlm.lunar.leap ? ' (Nhuận)' : ''} ${selAlm.canChiYear}</b> · Ngày <b>${selAlm.canChiDay}</b> (${selAlm.napAm})<br/>
+          Trực <b>${selAlm.truc.name}</b> · Sao <b>${selAlm.sao[0]}</b> (${selAlm.sao[1]}) · Điểm hợp tuổi: <b>${selAlm.score}/100</b>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+          <button class="btn-primary" style="margin:0;" id="goTodayDetail">Xem chi tiết</button>
+          <button class="btn-outline" style="margin:0;" id="goSpenDay">Ghi S Pen ngày này</button>
+        </div>
+      </div>`;
+    document.getElementById('prevM').onclick = () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderMonth(); };
+    document.getElementById('nextM').onclick = () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderMonth(); };
+    el.querySelectorAll('.cal-cell').forEach(cell => cell.onclick = () => { state.selectedDate = fromIso(cell.dataset.iso); renderMonth(); });
+    document.getElementById('goTodayDetail').onclick = () => switchTab('today');
+    document.getElementById('goSpenDay').onclick = () => switchTab('spen');
+  }
+
+  /* S Pen Canvas Studio */
+  const canvas = document.getElementById('spenCanvas'), ctx = canvas.getContext('2d');
+  const spenState = { tool:'pen', color:'#22201C', width:3.5, strokes:[], redoStack:[], activeStroke:null, activePointerId:null, text:'', dirtyTimer:null };
+
+  function resizeCanvas() {
+    const rect = document.getElementById('spenWrap').getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redrawCanvas();
+  }
+  function drawPaperPattern(w, h, targetCtx = ctx) {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    targetCtx.fillStyle = isDark ? '#1E201B' : '#FBF9F3'; targetCtx.fillRect(0, 0, w, h);
+    const lineColor = isDark ? 'rgba(238,236,228,0.09)' : 'rgba(79,94,70,0.14)';
+    const mode = state.settings.paper || 'dot';
+    if (mode === 'blank') return;
+    const step = 26; targetCtx.strokeStyle = lineColor; targetCtx.fillStyle = lineColor;
+    if (mode === 'dot') {
+      for (let x = step; x < w; x += step) for (let y = step; y < h; y += step) {
+        targetCtx.beginPath(); targetCtx.arc(x, y, 1.15, 0, Math.PI * 2); targetCtx.fill();
+      }
+    } else if (mode === 'line') {
+      targetCtx.lineWidth = 1;
+      for (let y = step; y < h; y += step) { targetCtx.beginPath(); targetCtx.moveTo(0, y); targetCtx.lineTo(w, y); targetCtx.stroke(); }
+    } else if (mode === 'grid') {
+      targetCtx.lineWidth = 0.8;
+      for (let x = step; x < w; x += step) { targetCtx.beginPath(); targetCtx.moveTo(x, 0); targetCtx.lineTo(x, h); targetCtx.stroke(); }
+      for (let y = step; y < h; y += step) { targetCtx.beginPath(); targetCtx.moveTo(0, y); targetCtx.lineTo(w, y); targetCtx.stroke(); }
+    }
+  }
+  function renderStroke(s, targetCtx, w, h) {
+    if (!s.pts || !s.pts.length) return;
+    targetCtx.save(); targetCtx.lineCap = 'round'; targetCtx.lineJoin = 'round';
+    if (s.tool === 'eraser') {
+      targetCtx.strokeStyle = (document.documentElement.getAttribute('data-theme') === 'dark') ? '#1E201B' : '#FBF9F3';
+      targetCtx.lineWidth = s.width * 3.8; targetCtx.globalAlpha = 1;
+    } else if (s.tool === 'hl') {
+      targetCtx.strokeStyle = s.color; targetCtx.globalAlpha = 0.28; targetCtx.lineWidth = s.width * 3.2;
+    } else {
+      targetCtx.strokeStyle = s.color; targetCtx.globalAlpha = 1;
+    }
+    if (s.tool === 'eraser' || s.tool === 'hl' || s.tool === 'ball') {
+      targetCtx.lineWidth = s.tool === 'eraser' ? s.width * 3.8 : (s.tool === 'hl' ? s.width * 3.2 : s.width);
+      targetCtx.beginPath(); targetCtx.moveTo(s.pts[0][0] * w, s.pts[0][1] * h);
+      for (let i = 1; i < s.pts.length; i++) targetCtx.lineTo(s.pts[i][0] * w, s.pts[i][1] * h);
+      targetCtx.stroke();
+    } else {
+      for (let i = 1; i < s.pts.length; i++) {
+        const a = s.pts[i - 1], b = s.pts[i];
+        targetCtx.lineWidth = Math.max(0.8, s.width * (0.35 + (b[2] ?? 0.5) * 1.45));
+        targetCtx.beginPath(); targetCtx.moveTo(a[0] * w, a[1] * h); targetCtx.lineTo(b[0] * w, b[1] * h); targetCtx.stroke();
+      }
+      if (s.pts.length === 1) {
+        const p = s.pts[0]; targetCtx.fillStyle = s.color;
+        targetCtx.beginPath(); targetCtx.arc(p[0] * w, p[1] * h, Math.max(1, s.width * (p[2] ?? 0.5)), 0, Math.PI * 2); targetCtx.fill();
+      }
+    }
+    targetCtx.restore();
+  }
+  function redrawCanvas() {
+    const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+    drawPaperPattern(rect.width, rect.height, ctx);
+    for (const s of spenState.strokes) renderStroke(s, ctx, rect.width, rect.height);
+    if (spenState.activeStroke) renderStroke(spenState.activeStroke, ctx, rect.width, rect.height);
+  }
+  async function loadNoteForSelectedDate() {
+    const alm = getAlmanac(state.selectedDate, state.settings.birthYear);
+    document.getElementById('spenDateHeader').textContent = `Ghi chú ${alm.solar.d}/${alm.solar.m} · Âm ${alm.lunar.day}/${alm.lunar.month}`;
+    const rec = await dbGet(alm.solar.iso);
+    spenState.strokes = (rec && rec.strokes) ? rec.strokes : []; spenState.redoStack = [];
+    document.getElementById('dayTextNote').value = (rec && rec.text) ? rec.text : '';
+    resizeCanvas();
+  }
+  function scheduleSaveNote() {
+    clearTimeout(spenState.dirtyTimer);
+    spenState.dirtyTimer = setTimeout(async () => {
+      const iso = toIso(state.selectedDate);
+      const rec = { dateKey: iso, updatedAt: Date.now(), text: document.getElementById('dayTextNote').value || '', strokes: spenState.strokes };
+      await dbPut(rec);
+      if (rec.strokes.length || rec.text.trim()) state.noteKeys.add(iso); else state.noteKeys.delete(iso);
+    }, 300);
+  }
+  function isBarrelPressed(e) { return (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0 || e.button === 5 || e.button === 2; }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.settings.palmReject && e.pointerType === 'touch') {
+      document.getElementById('spenStatus').textContent = 'Đã chặn tì tay · Đang chờ S Pen'; return;
+    }
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId); spenState.activePointerId = e.pointerId;
+    const barrel = (e.pointerType === 'pen') && isBarrelPressed(e);
+    document.getElementById('spenStatus').textContent = barrel ? 'S Pen · Tẩy (nút sườn)' : (e.pointerType === 'pen' ? `S Pen · Lực ${Math.round((e.pressure || 0.5) * 100)}%` : 'Cảm ứng tay');
+    const rect = canvas.getBoundingClientRect();
+    spenState.activeStroke = {
+      tool: barrel ? 'eraser' : spenState.tool, color: spenState.color, width: spenState.width,
+      pts: [[(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, e.pointerType === 'pen' ? Math.max(0.1, e.pressure || 0.5) : 0.55]]
+    };
+    spenState.redoStack = []; redrawCanvas();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!spenState.activeStroke || e.pointerId !== spenState.activePointerId) return;
+    e.preventDefault(); const rect = canvas.getBoundingClientRect();
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events) {
+      spenState.activeStroke.pts.push([(ev.clientX - rect.left) / rect.width, (ev.clientY - rect.top) / rect.height, ev.pointerType === 'pen' ? Math.max(0.1, ev.pressure || 0.5) : 0.55]);
+    }
+    redrawCanvas();
+  });
+  function finishStroke(e) {
+    if (!spenState.activeStroke || (e && e.pointerId !== spenState.activePointerId)) return;
+    spenState.strokes.push(spenState.activeStroke); spenState.activeStroke = null; spenState.activePointerId = null;
+    redrawCanvas(); scheduleSaveNote();
+  }
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', finishStroke);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  document.querySelectorAll('#spenToolbar [data-tool]').forEach(btn => btn.onclick = () => {
+    spenState.tool = btn.dataset.tool;
+    document.querySelectorAll('#spenToolbar [data-tool]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+  document.querySelectorAll('#swatchRow .swatch').forEach(sw => sw.onclick = () => {
+    spenState.color = sw.dataset.color;
+    document.querySelectorAll('#swatchRow .swatch').forEach(x => x.classList.remove('active'));
+    sw.classList.add('active');
+  });
+  document.getElementById('penWidth').oninput = (e) => spenState.width = parseFloat(e.target.value);
+  document.getElementById('btnPalmReject').onclick = (e) => {
+    state.settings.palmReject = !state.settings.palmReject; saveSettings();
+    e.currentTarget.classList.toggle('active', state.settings.palmReject);
+    e.currentTarget.textContent = state.settings.palmReject ? '✋ Chỉ S Pen' : '✋ Cả tay';
+    toast(state.settings.palmReject ? 'Chỉ nhận S Pen (tì tay thoải mái)' : 'Cho phép vẽ bằng cả ngón tay');
+  };
+  document.getElementById('selPaper').onchange = (e) => { state.settings.paper = e.target.value; saveSettings(); redrawCanvas(); };
+  document.getElementById('spenBtnUndo').onclick = () => { if (!spenState.strokes.length) return; spenState.redoStack.push(spenState.strokes.pop()); redrawCanvas(); scheduleSaveNote(); };
+  document.getElementById('spenBtnRedo').onclick = () => { if (!spenState.redoStack.length) return; spenState.strokes.push(spenState.redoStack.pop()); redrawCanvas(); scheduleSaveNote(); };
+  document.getElementById('spenBtnClear').onclick = () => {
+    if (!spenState.strokes.length) return;
+    spenState.redoStack.push(...spenState.strokes); spenState.strokes = [];
+    redrawCanvas(); scheduleSaveNote(); toast('Đã xóa nét trang này (bấm ↶ để hoàn tác)');
+  };
+  document.getElementById('dayTextNote').oninput = scheduleSaveNote;
+
+  function renderExportPngDataUrl() {
+    const alm = getAlmanac(state.selectedDate, state.settings.birthYear);
+    const w = 1080, h = 1520, off = document.createElement('canvas'); off.width = w; off.height = h;
+    const c = off.getContext('2d'); drawPaperPattern(w, h, c);
+    c.fillStyle = '#4F5E46'; c.font = 'bold 34px Georgia, serif';
+    c.fillText(`Lịch Âm Cát Tường · ${alm.solar.d}/${alm.solar.m}/${alm.solar.y}`, 52, 64);
+    c.fillStyle = '#8E2E26'; c.font = 'bold 26px sans-serif';
+    c.fillText(`Âm ${alm.lunar.day}/${alm.lunar.month} ${alm.canChiYear} · Ngày ${alm.canChiDay}`, 52, 102);
+    c.save(); c.translate(0, 118);
+    for (const s of spenState.strokes) renderStroke(s, c, w, h - 220);
+    c.restore();
+    const txt = (document.getElementById('dayTextNote').value || '').trim();
+    if (txt) { c.fillStyle = '#22201C'; c.font = '26px sans-serif'; c.fillText(txt.slice(0, 75), 52, h - 52); }
+    return { dataUrl: off.toDataURL('image/png'), fileName: `lich-am-spen-${alm.solar.iso}.png` };
+  }
+  document.getElementById('btnExportPng').onclick = () => {
+    const { dataUrl, fileName } = renderExportPngDataUrl();
+    if (isNative()) window.AndroidBridge.saveBase64File(dataUrl, fileName, 'image/png');
+    else { const a = document.createElement('a'); a.href = dataUrl; a.download = fileName; a.click(); toast('Đã xuất PNG'); }
+  };
+  document.getElementById('btnSharePng').onclick = () => {
+    const { dataUrl, fileName } = renderExportPngDataUrl();
+    if (isNative()) window.AndroidBridge.shareBase64File(dataUrl, fileName, 'image/png');
+    else toast('Chia sẻ trực tiếp hoạt động trong bản APK');
+  };
+  document.getElementById('btnNotesIndex').onclick = async () => {
+    const filtered = (await dbGetAll()).filter(x => (x.strokes && x.strokes.length) || (x.text && x.text.trim())).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+    if (!filtered.length) return toast('Chưa có ngày nào được ghi chú');
+    const listStr = filtered.slice(0, 12).map(x => `• ${x.dateKey}: ${x.text ? x.text.slice(0,30) : `${x.strokes.length} nét vẽ`}`).join('\n');
+    const pick = prompt(`Các ngày đã ghi chú (nhập YYYY-MM-DD để mở):\n${listStr}`, filtered[0].dateKey);
+    if (pick && /^\d{4}-\d{2}-\d{2}$/.test(pick.trim())) { state.selectedDate = fromIso(pick.trim()); loadNoteForSelectedDate(); }
+  };
+
+  /* Utilities Tab */
+  function renderTools() {
+    document.querySelectorAll('.seg-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.sub === state.toolSub);
+      b.onclick = () => { state.toolSub = b.dataset.sub; renderTools(); };
+    });
+    const body = document.getElementById('tools-body');
+    if (state.toolSub === 'finder') {
+      body.innerHTML = `
+        <div class="card">
+          <h3 class="card-title">Tìm Ngày Đẹp Trong 60 Ngày Tới</h3>
+          <label class="fld">Mục đích công việc</label>
+          <select id="findPurpose">
+            <option value="contract">Ký kết / Hợp đồng / Giao dịch</option>
+            <option value="opening">Khai trương / Khởi sự mới</option>
+            <option value="travel">Xuất hành / Công tác xa</option>
+            <option value="buy">Mua xe / Mua đồ giá trị</option>
+            <option value="repair">Sửa nhà / Động thổ</option>
+            <option value="garden">Trồng cây / Chăm vườn</option>
+            <option value="study">Học tập / Nghiên cứu / Lập kế hoạch</option>
+            <option value="rest">Chữa bệnh / Dọn dẹp / Thanh lọc</option>
+          </select>
+          <button class="btn-primary" id="btnRunFind">Quét Top 10 ngày cát lành</button>
+        </div>
+        <div class="card" id="findResults" style="display:none;"></div>`;
+      document.getElementById('btnRunFind').onclick = () => runDateFinder(document.getElementById('findPurpose').value);
+    } else if (state.toolSub === 'iching') renderIChing(body);
+    else renderSettings(body);
+  }
+
+  function runDateFinder(purpose) {
+    const preferTruc = { contract:['Định','Thành','Khai','Mãn'], opening:['Khai','Thành','Mãn'], travel:['Khai','Kiến','Thành'], buy:['Thành','Mãn','Thu','Định'], repair:['Khai','Thành','Chấp','Định'], garden:['Chấp','Khai','Thành','Thu'], study:['Kiến','Định','Thành','Khai'], rest:['Trừ','Phá','Bế','Bình'] }[purpose] || ['Khai','Thành'];
+    const avoidTruc = (purpose === 'rest') ? ['Khai'] : ['Phá','Nguy','Bế'];
+    const scored = [], base = new Date();
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(base); d.setDate(base.getDate() + i);
+      const alm = getAlmanac(d, state.settings.birthYear);
+      let s = alm.score + (preferTruc.includes(alm.truc.name) ? 15 : 0) - (avoidTruc.includes(alm.truc.name) ? 18 : 0) - (alm.user.chiCompat.includes('Xung') ? 20 : 0);
+      scored.push({ alm, rankScore: Math.max(10, Math.min(99, s)) });
+    }
+    scored.sort((a, b) => b.rankScore - a.rankScore);
+    const top10 = scored.slice(0, 10), box = document.getElementById('findResults');
+    box.style.display = 'block';
+    box.innerHTML = `<h3 class="card-title"><span>Top 10 Ngày Đẹp</span><button class="tool-btn" id="btnExportTopIcs">Xuất .ICS</button></h3>` +
+      top10.map(item => `
+        <div class="good-row">
+          <div class="score-badge">${item.rankScore}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:13.5px;">${WEEKDAYS[item.alm.solar.dow]}, ${item.alm.solar.d}/${item.alm.solar.m} (Âm ${item.alm.lunar.day}/${item.alm.lunar.month})</div>
+            <div class="muted">${item.alm.canChiDay} · Trực ${item.alm.truc.name} · ${item.alm.than.name} · Sao ${item.alm.sao[0]}</div>
+          </div>
+          <button class="tool-btn" data-jump="${item.alm.solar.iso}">Mở</button>
+        </div>`).join('');
+    box.querySelectorAll('[data-jump]').forEach(btn => btn.onclick = () => {
+      state.selectedDate = fromIso(btn.dataset.jump); state.calMonth = state.selectedDate.getMonth(); state.calYear = state.selectedDate.getFullYear(); switchTab('today');
+    });
+    document.getElementById('btnExportTopIcs').onclick = () => exportIcs(top10.map(x => x.alm));
+  }
+
+  function decodeHexagram(lines) {
+    const bits = lines.map(v => (v === 7 || v === 9) ? '1' : '0');
+    const lowIdx = TRIGRAMS.findIndex(t => t.key === bits.slice(0, 3).join(''));
+    const upIdx = TRIGRAMS.findIndex(t => t.key === bits.slice(3, 6).join(''));
+    const movingIdx = [];
+    const changedBits = lines.map((v, i) => { if (v === 6) { movingIdx.push(i); return '1'; } if (v === 9) { movingIdx.push(i); return '0'; } return bits[i]; });
+    const cLowIdx = TRIGRAMS.findIndex(t => t.key === changedBits.slice(0, 3).join(''));
+    const cUpIdx = TRIGRAMS.findIndex(t => t.key === changedBits.slice(3, 6).join(''));
+    return { lines, lower: TRIGRAMS[lowIdx], upper: TRIGRAMS[upIdx], main: HEX_64[`${lowIdx}_${upIdx}`], movingIdx, changed: movingIdx.length ? HEX_64[`${cLowIdx}_${cUpIdx}`] : null };
+  }
+
+  function renderIChing(body) {
+    const h = state.lastHex;
+    body.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Gieo Quẻ Kinh Dịch (64 Quẻ)</h3>
+        <div class="muted" style="line-height:1.45;">Tĩnh tâm nghĩ về câu hỏi trước khi gieo. Hỗ trợ gieo 3 đồng xu (có hào động & quẻ biến) và lập quẻ Mai Hoa theo giờ Âm lịch.</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button class="btn-primary" style="margin:0;" id="btnCastCoin">Gieo 3 đồng xu</button>
+          <button class="btn-seal" style="margin:0;" id="btnCastTime">Lập quẻ theo giờ</button>
+        </div>
+      </div>
+      ${h ? `
+      <div class="card">
+        <h3 class="card-title"><span>Quẻ Chính: #${h.main[0]} ${h.main[1]}</span><span class="muted">${h.upper.sym}${h.lower.sym}</span></h3>
+        <div class="muted" style="text-align:center;">Thượng: ${h.upper.name} (${h.upper.vn}) · Hạ: ${h.lower.name} (${h.lower.vn})</div>
+        <div class="hex-lines">
+          ${h.lines.map(val => `<div class="hex-line ${(val===6||val===9)?'moving':''}">${(val===7||val===9)?'<div class="bar-solid"></div>':'<div class="bar-broken"></div><div class="bar-broken"></div>'}${(val===6||val===9)?`<span class="hex-move-dot">${val===9?'○':'×'}</span>`:''}</div>`).join('')}
+        </div>
+        <div style="font-size:13.5px; line-height:1.55;">${h.main[2]}</div>
+        ${h.changed ? `<div class="divider"></div><div style="font-weight:700; color:var(--seal); font-size:13.5px; margin-bottom:4px;">Quẻ Biến: #${h.changed[0]} ${h.changed[1]} (Hào động: ${h.movingIdx.map(x => x+1).join(', ')})</div><div style="font-size:13px; line-height:1.5;">${h.changed[2]}</div>` : `<div class="muted" style="margin-top:8px;">Quẻ tĩnh (không có hào động) — tập trung xem Quẻ Chính.</div>`}
+        <button class="btn-primary" id="btnAskHexAi">Hỏi AI luận sâu quẻ này</button>
+      </div>` : ''}`;
+    document.getElementById('btnCastCoin').onclick = () => {
+      const lines = Array.from({length:6}, () => (Math.random()<0.5?2:3) + (Math.random()<0.5?2:3) + (Math.random()<0.5?2:3));
+      state.lastHex = decodeHexagram(lines); renderIChing(body);
+    };
+    document.getElementById('btnCastTime').onclick = () => {
+      const alm = getAlmanac(new Date(), state.settings.birthYear), hChi = getCurrentHourChiIdx() + 1;
+      const sum = alm.yChi + 1 + alm.lunar.month + alm.lunar.day;
+      const upperNum = sum % 8 || 8, lowerNum = (sum + hChi) % 8 || 8, moveLine = (sum + hChi) % 6 || 6;
+      const bits = (TRIGRAMS[lowerNum - 1].key + TRIGRAMS[upperNum - 1].key).split('').map(Number);
+      state.lastHex = decodeHexagram(bits.map((b, i) => b === 1 ? (i === moveLine - 1 ? 9 : 7) : (i === moveLine - 1 ? 6 : 8)));
+      renderIChing(body);
+    };
+    const askBtn = document.getElementById('btnAskHexAi');
+    if (askBtn) askBtn.onclick = () => {
+      switchTab('ai');
+      document.getElementById('chatInput').value = `Hãy luận giải chi tiết quẻ #${state.lastHex.main[0]} ${state.lastHex.main[1]}${state.lastHex.changed ? ` biến ${state.lastHex.changed[1]}` : ''} cho bối cảnh hiện tại của tôi.`;
+    };
+  }
+
+  function renderSettings(body) {
+    const immOn = isNative() ? window.AndroidBridge.isImmersiveEnabled() : false;
+    body.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Hồ Sơ Cá Nhân</h3>
+        <label class="fld">Năm sinh (xem hợp tuổi & chọn ngày đẹp)</label>
+        <input type="number" id="setBirthYear" min="1930" max="2026" value="${state.settings.birthYear}" />
+        <label class="fld">Giới tính</label>
+        <select id="setGender"><option value="nam" ${state.settings.gender==='nam'?'selected':''}>Nam</option><option value="nu" ${state.settings.gender==='nu'?'selected':''}>Nữ</option></select>
+        <button class="btn-primary" id="btnSaveProfile">Lưu hồ sơ</button>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Kết Nối Gemini AI (Tùy Chọn)</h3>
+        <div class="muted" style="line-height:1.45;">Để trống vẫn dùng tốt bộ phân tích Offline. Nhập khóa Gemini API để AI trả lời chuyên sâu theo ngày Âm, ghi chú S Pen và quẻ Kinh Dịch.</div>
+        <label class="fld">Gemini API Key</label>
+        <input type="password" id="setApiKey" placeholder="AIza..." value="${state.settings.apiKey || ''}" />
+        <label class="fld">Tên Model</label>
+        <input type="text" id="setModel" value="${state.settings.model || 'gemini-2.5-flash'}" />
+        <button class="btn-primary" id="btnSaveAi">Lưu cài đặt AI</button>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Hiển Thị & Toàn Màn Hình (S25 Ultra)</h3>
+        ${isNative() ? `<button class="btn-outline" id="btnToggleImmersive">${immOn ? '✓ Đang ẩn thanh hệ thống (Full Screen)' : 'Bật ẩn thanh trạng thái (Full Screen)'}</button>` : `<div class="muted">Đang mở trên trình duyệt. Cài file APK để dùng Full Screen Edge-to-Edge & Bridge không lỗi CORS.</div>`}
+        <button class="btn-outline" id="btnBackupJson">Sao lưu toàn bộ dữ liệu (.JSON)</button>
+        <button class="btn-outline" id="btnRestoreJson">Phục hồi từ file .JSON</button>
+        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+        <button class="btn-outline" id="btnClearChat" style="color:var(--bad);">Xóa lịch sử hỏi đáp AI</button>
+      </div>`;
+    document.getElementById('btnSaveProfile').onclick = () => {
+      const y = parseInt(document.getElementById('setBirthYear').value, 10);
+      if (y >= 1930 && y <= 2026) state.settings.birthYear = y;
+      state.settings.gender = document.getElementById('setGender').value;
+      saveSettings(); renderToday(); toast(`Đã lưu năm sinh ${state.settings.birthYear}`);
+    };
+    document.getElementById('btnSaveAi').onclick = () => {
+      state.settings.apiKey = document.getElementById('setApiKey').value.trim();
+      state.settings.model = document.getElementById('setModel').value.trim() || 'gemini-2.5-flash';
+      saveSettings(); toast(state.settings.apiKey ? 'Đã lưu Gemini API Key' : 'Chuyển sang AI Offline');
+    };
+    const tog = document.getElementById('btnToggleImmersive');
+    if (tog) tog.onclick = () => { window.AndroidBridge.setImmersive(!window.AndroidBridge.isImmersiveEnabled()); renderSettings(body); };
+    document.getElementById('btnBackupJson').onclick = async () => {
+      const payload = JSON.stringify({ version:1, exportedAt:new Date().toISOString(), settings:state.settings, notes:await dbGetAll(), chat:state.chat });
+      const fileName = `lich-am-backup-${toIso(new Date())}.json`;
+      if (isNative()) window.AndroidBridge.saveBase64File(btoa(unescape(encodeURIComponent(payload))), fileName, 'application/json');
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([payload], {type:'application/json'})); a.download = fileName; a.click(); }
+      toast('Đã sao lưu JSON');
+    };
+    const fi = document.getElementById('restoreFileInput');
+    document.getElementById('btnRestoreJson').onclick = () => fi.click();
+    fi.onchange = async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (data.settings) { state.settings = Object.assign(state.settings, data.settings); saveSettings(); }
+        if (Array.isArray(data.notes)) { for (const n of data.notes) if (n.dateKey) await dbPut(n); state.noteKeys = await dbGetAllKeysSet(); }
+        if (Array.isArray(data.chat)) { state.chat = data.chat; localStorage.setItem('licham_chat', JSON.stringify(state.chat)); }
+        applyTheme(state.settings.theme); toast('Phục hồi dữ liệu thành công!');
+      } catch { toast('File sao lưu không hợp lệ'); }
+    };
+    document.getElementById('btnClearChat').onclick = () => { state.chat = []; localStorage.removeItem('licham_chat'); toast('Đã xóa lịch sử AI'); };
+  }
+
+  function exportIcs(list) {
+    const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LichAmCatTuong//VN','CALSCALE:GREGORIAN'];
+    for (const alm of list) {
+      const ymd = alm.solar.iso.replace(/-/g, '');
+      const ymdNext = toIso(new Date(alm.solar.y, alm.solar.m - 1, alm.solar.d + 1)).replace(/-/g, '');
+      lines.push('BEGIN:VEVENT', `UID:${ymd}-${Math.random().toString(36).slice(2,8)}@licham`,
+        `DTSTART;VALUE=DATE:${ymd}`, `DTEND;VALUE=DATE:${ymdNext}`,
+        `SUMMARY:Âm ${alm.lunar.day}/${alm.lunar.month} (${alm.canChiDay}) - Trực ${alm.truc.name}`,
+        `DESCRIPTION:Hợp tuổi: ${alm.score}/100 | ${alm.than.name} | Nên: ${alm.truc.ok}`, 'END:VEVENT');
+    }
+    lines.push('END:VCALENDAR');
+    const text = lines.join('\r\n'), fileName = list.length === 1 ? `lich-am-${list[0].solar.iso}.ics` : 'ngay-dep-lich-am.ics';
+    if (isNative()) window.AndroidBridge.saveBase64File(btoa(unescape(encodeURIComponent(text))), fileName, 'text/calendar');
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'text/calendar;charset=utf-8'})); a.download = fileName; a.click(); toast('Đã tải .ICS'); }
+  }
+
+  /* AI Advisor */
+  const geminiCallbacks = {};
+  window.__onGeminiResult = (cbId, ok, text) => { const fn = geminiCallbacks[cbId]; if (fn) { delete geminiCallbacks[cbId]; fn(ok, text); } };
+  function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function renderChat() {
+    const box = document.getElementById('chatMsgs');
+    if (!state.chat.length) {
+      const alm = getAlmanac(state.selectedDate, state.settings.birthYear);
+      box.innerHTML = `<div class="bubble ai"><div class="bubble-meta">Trợ lý Âm lịch · ${state.settings.apiKey ? 'Gemini Online' : 'Offline Smart'}</div>Chào bạn! Tôi đang nắm bối cảnh ngày <b>${alm.solar.d}/${alm.solar.m}/${alm.solar.y}</b> (Âm ${alm.lunar.day}/${alm.lunar.month}, ngày ${alm.canChiDay}, Trực ${alm.truc.name}). Bạn muốn hỏi về giờ đẹp, công việc, dưỡng sinh hay quẻ Kinh Dịch?</div>`;
+      return;
+    }
+    box.innerHTML = state.chat.map(m => `<div class="bubble ${m.role}"><div class="bubble-meta">${m.role==='user'?'Bạn':(m.source||'Cố vấn')}</div>${escapeHtml(m.text)}</div>`).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  function offlineAdvisor(q, alm, noteText) {
+    const ql = q.toLowerCase();
+    const goodHours = alm.hours.filter(h => h.hoang).map(h => `${h.can} ${h.chi} (${h.range}h)`).join(', ');
+    const curHour = TY_NGO_LUU_CHU[getCurrentHourChiIdx()];
+    if (ql.includes('quẻ') || ql.includes('dịch')) {
+      if (!state.lastHex) return 'Bạn chưa gieo quẻ Kinh Dịch nào. Mở tab Tiện ích → Kinh Dịch để gieo quẻ rồi quay lại hỏi tôi nhé!';
+      return `Quẻ #${state.lastHex.main[0]} ${state.lastHex.main[1]}:\n• Chính: ${state.lastHex.main[2]}\n${state.lastHex.changed ? `• Biến #${state.lastHex.changed[0]} ${state.lastHex.changed[1]}: ${state.lastHex.changed[2]}` : '• Quẻ tĩnh.'}\nGắn với ngày ${alm.canChiDay}: ${alm.than.good ? 'Hoàng đạo hỗ trợ chuyển hóa thuận lợi.' : 'Hắc đạo nên chậm một nhịp, rà soát kỹ rủi ro.'}`;
+    }
+    if (ql.includes('giờ')) return `Giờ Hoàng Đạo ngày ${alm.solar.d}/${alm.solar.m} (${alm.canChiDay}):\n• ${goodHours}\nHướng xuất hành đẹp: Hỷ Thần ${alm.hyThan} · Tài Thần ${alm.taiThan}.`;
+    if (ql.includes('tuổi') || ql.includes('hợp')) return `Theo tuổi ${alm.user.year} (${alm.user.canChi}, ${alm.user.napAm}):\n• Nạp Âm ngày ${alm.napAm} → ${alm.user.rel.label} (${alm.user.rel.desc}).\n• Địa Chi: ${alm.user.chiCompat}.\n• Tổng điểm: ${alm.score}/100.`;
+    if (ql.includes('tý ngọ') || ql.includes('dưỡng sinh') || ql.includes('đông y')) return `Giờ hiện tại thuộc ${curHour.kinh}:\n• ${curHour.tip}\nTiết khí ${alm.tietKhi} — giữ nhịp sinh hoạt thuận thời tiết.`;
+    return `Tổng quan ${alm.solar.d}/${alm.solar.m}/${alm.solar.y} (Âm ${alm.lunar.day}/${alm.lunar.month}, ${alm.canChiDay} · ${alm.napAm}):\n• ${alm.than.name} (${alm.than.good?'Hoàng đạo':'Hắc đạo'}), Trực ${alm.truc.name}, Sao ${alm.sao[0]} (${alm.sao[1]}).\n• Nên làm: ${alm.truc.ok}.\n• Nên tránh: ${alm.truc.no}${alm.taboos.length ? ' ('+alm.taboos.join(', ')+')' : ''}.\n• Giờ tốt: ${goodHours}.\n• Hợp tuổi ${alm.user.year}: ${alm.score}/100.${noteText ? `\n• Ghi chú ngày này: "${noteText}"` : ''}`;
+  }
+  async function askAi(question) {
+    const q = question.trim(); if (!q) return;
+    document.getElementById('chatInput').value = '';
+    const alm = getAlmanac(state.selectedDate, state.settings.birthYear);
+    const noteText = (await dbGet(alm.solar.iso))?.text || '';
+    state.chat.push({ role:'user', text:q }); renderChat();
+    const apiKey = (state.settings.apiKey || '').trim();
+    if (!apiKey) {
+      state.chat.push({ role:'ai', source:'Offline Smart Engine', text: offlineAdvisor(q, alm, noteText) });
+      localStorage.setItem('licham_chat', JSON.stringify(state.chat.slice(-40))); renderChat(); return;
+    }
+    const prompt = `Bạn là trợ lý lịch âm Việt Nam, phong thủy ứng dụng, Kinh Dịch và dưỡng sinh Đông y (thực tế, lý trí, không mê tín hù dọa). Trả lời tiếng Việt ngắn rõ.\nNgày xem: ${alm.solar.d}/${alm.solar.m}/${alm.solar.y} (Âm ${alm.lunar.day}/${alm.lunar.month}/${alm.lunar.year}), ${alm.canChiDay}, Nạp Âm ${alm.napAm}, Tiết ${alm.tietKhi}, Trực ${alm.truc.name}, ${alm.than.name}, Sao ${alm.sao[0]} (${alm.sao[1]}), Kỵ: ${alm.taboos.join(', ')||'Không'}.\nTuổi ${alm.user.year} (${alm.user.canChi}, ${alm.user.napAm}), Điểm hợp: ${alm.score}/100 (${alm.user.rel.label}, ${alm.user.chiCompat}).\nGhi chú: ${noteText || 'Chưa có'}.\nQuẻ Dịch: ${state.lastHex ? `#${state.lastHex.main[0]} ${state.lastHex.main[1]}${state.lastHex.changed?' biến '+state.lastHex.changed[1]:''}` : 'Không'}.\nCâu hỏi: ${q}`;
+    const payload = { contents:[{ role:'user', parts:[{ text:prompt }] }], generationConfig:{ temperature:0.7, maxOutputTokens:1024 } };
+    state.chat.push({ role:'ai', source:'Gemini', text:'Đang suy luận...' }); renderChat();
+    const idx = state.chat.length - 1;
+    const handleResp = (ok, bodyOrErr) => {
+      if (ok) {
+        try {
+          const j = JSON.parse(bodyOrErr);
+          state.chat[idx] = { role:'ai', source:`Gemini (${state.settings.model})`, text: j.candidates?.[0]?.content?.parts?.[0]?.text || 'Không có nội dung phản hồi.' };
+        } catch { state.chat[idx] = { role:'ai', source:'Offline Fallback', text: offlineAdvisor(q, alm, noteText) }; }
+      } else {
+        state.chat[idx] = { role:'ai', source:'Offline Fallback (API lỗi)', text:`Không gọi được Gemini (${String(bodyOrErr).slice(0,120)}).\n\n${offlineAdvisor(q, alm, noteText)}` };
+      }
+      localStorage.setItem('licham_chat', JSON.stringify(state.chat.slice(-40))); renderChat();
+    };
+    if (isNative()) {
+      const cbId = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      geminiCallbacks[cbId] = handleResp;
+      window.AndroidBridge.callGemini(apiKey, state.settings.model, JSON.stringify(payload), cbId);
+    } else {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.settings.model)}:generateContent?key=${encodeURIComponent(apiKey)}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        handleResp(res.ok, await res.text());
+      } catch (e) { handleResp(false, e.message); }
+    }
+  }
+
+  document.getElementById('chatSend').onclick = () => askAi(document.getElementById('chatInput').value);
+  document.getElementById('chatInput').onkeydown = (e) => { if (e.key === 'Enter') askAi(e.target.value); };
+  document.querySelectorAll('#aiQuickRow .quick-chip').forEach(ch => ch.onclick = () => askAi(ch.dataset.q));
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    if (tab === 'today') renderToday();
+    else if (tab === 'month') renderMonth();
+    else if (tab === 'spen') {
+      document.getElementById('selPaper').value = state.settings.paper || 'dot';
+      document.getElementById('btnPalmReject').classList.toggle('active', state.settings.palmReject);
+      document.getElementById('btnPalmReject').textContent = state.settings.palmReject ? '✋ Chỉ S Pen' : '✋ Cả tay';
+      loadNoteForSelectedDate();
+    } else if (tab === 'tools') renderTools();
+    else if (tab === 'ai') renderChat();
+  }
+  document.querySelectorAll('.nav-item').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+  document.getElementById('btnToday').onclick = () => { state.selectedDate = new Date(); state.calMonth = state.selectedDate.getMonth(); state.calYear = state.selectedDate.getFullYear(); switchTab('today'); };
+  document.getElementById('btnTheme').onclick = () => applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
+  window.addEventListener('resize', () => { if (state.tab === 'spen') resizeCanvas(); });
+  window.__handleAndroidBack = () => { if (state.tab !== 'today') { switchTab('today'); return true; } return false; };
+  window.__onNativeInsets = () => { if (state.tab === 'spen') resizeCanvas(); };
+
+  (async () => {
+    await openDB();
+    state.noteKeys = await dbGetAllKeysSet();
+    applyTheme(state.settings.theme);
+    renderToday();
+    document.getElementById('topSub').textContent = isNative() ? 'APK Native · Full Screen S25 Ultra' : 'Chuẩn UTC+7 · S Pen Ready';
+  })();
+})();
+</script>
+</body>
+</html>

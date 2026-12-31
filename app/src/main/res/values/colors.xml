@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper_bg">#F6F4EE</color>
+    <color name="ink_bg">#141512</color>
+    <color name="olive_primary">#4F5E46</color>
+    <color name="vermilion_seal">#8E2E26</color>
+    <color name="gold_accent">#B38A42</color>
+</resources>
