@@ -233,7 +233,7 @@ class MainActivity : AppCompatActivity() {
     private fun applySystemBars() {
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSPARENT_BARS_BY_SWIPE
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (isImmersive) {
             controller.hide(WindowInsetsCompat.Type.systemBars())
         } else {
