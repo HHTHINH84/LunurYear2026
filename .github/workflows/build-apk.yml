@@ -1,0 +1,45 @@
+name: Build Android APK (S25 Ultra)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lay code ve may ao
+        uses: actions/checkout@v6
+
+      - name: Cai Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cai Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Tai Android API 35 va Build Tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Cai dat Gradle 8.9
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Build file APK debug
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Doi ten APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk LichAmCatTuong-S25Ultra.apk
+
+      - name: Upload APK len Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: LichAmCatTuong-S25Ultra-APK
+          path: LichAmCatTuong-S25Ultra.apk
+          retention-days: 30
